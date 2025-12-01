@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="it">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Water Dispenser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pour {
+            0% { height: 0%; }
+            100% { height: 100%; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .water-drop {
+            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+        }
+        
+        .profile-card {
+            transition: all 0.3s ease;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pouring-animation {
+            animation: pour 3s ease-in-out;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="min-h-full gradient-bg font-sans">
+  <main class="min-h-full p-6"><!-- Header -->
+   <header class="text-center mb-8">
+    <div class="flex items-center justify-center mb-4">
+     <div class="water-drop w-12 h-12 mr-4 float-animation"></div>
+     <h1 id="app-title" class="text-4xl font-bold text-white">AquaSmart Pro</h1>
+    </div>
+    <p id="welcome-message" class="text-xl text-blue-100">Sistema intelligente di idratazione personalizzata</p>
+   </header><!-- Profile Selection Screen -->
+   <div id="profile-selection" class="max-w-5xl mx-auto">
+    <div class="glass-effect rounded-3xl p-8 mb-6">
+     <h2 class="text-2xl font-bold text-white mb-6 text-center">Seleziona il tuo Profilo</h2><!-- Profiles Grid -->
+     <div id="profiles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"><!-- Profiles will be rendered here -->
+     </div><!-- Add New Profile Button --> <button id="add-profile-btn" class="w-full bg-white bg-opacity-20 text-white py-4 rounded-2xl font-semibold text-lg hover:bg-opacity-30 transition-all duration-300 border-2 border-dashed border-white border-opacity-50"> ➕ <span id="new-profile-button">Crea Nuovo Profilo</span> </button>
+     <p id="limit-message" class="hidden text-yellow-300 text-center mt-4 font-semibold">⚠️ Limite massimo di 5 profili raggiunto</p>
+    </div>
+   </div><!-- Profile Creation Form -->
+   <div id="profile-form" class="hidden max-w-3xl mx-auto">
+    <div class="glass-effect rounded-3xl p-8 fade-in">
+     <h2 class="text-2xl font-bold text-white mb-6">Crea Nuovo Profilo</h2>
+     <form id="create-profile-form" class="space-y-6"><!-- Personal Data -->
+      <div class="bg-white bg-opacity-10 rounded-2xl p-6">
+       <h3 class="text-xl font-semibold text-white mb-4">Dati Personali</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label for="name" class="block text-white mb-2">Nome</label> <input type="text" id="name" required class="w-full px-4 py-3 rounded-xl bg-white bg-opacity-20 text-white placeholder-blue-200 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Es. Marco">
+        </div>
+        <div><label for="age" class="block text-white mb-2">Età (anni)</label> <input type="number" id="age" required min="1" max="120" class="w-full px-4 py-3 rounded-xl bg-white bg-opacity-20 text-white placeholder-blue-200 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Es. 30">
+        </div>
+        <div><label for="weight" class="block text-white mb-2">Peso (kg)</label> <input type="number" id="weight" required min="20" max="300" class="w-full px-4 py-3 rounded-xl bg-white bg-opacity-20 text-white placeholder-blue-200 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Es. 75">
+        </div>
+        <div><label for="height" class="block text-white mb-2">Altezza (cm)</label> <input type="number" id="height" required min="50" max="250" class="w-full px-4 py-3 rounded-xl bg-white bg-opacity-20 text-white placeholder-blue-200 border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="Es. 175">
+        </div>
+       </div>
+       <div class="mt-4"><label class="block text-white mb-3">Livello di Attività</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label class="flex items-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="activity" value="sedentary" required class="mr-3"> <span class="text-white font-medium">🛋️ Sedentario</span> </label> <label class="flex items-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="activity" value="light" required class="mr-3"> <span class="text-white font-medium">🚶 Leggera</span> </label> <label class="flex items-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="activity" value="moderate" required class="mr-3"> <span class="text-white font-medium">🏃 Moderata</span> </label> <label class="flex items-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="activity" value="active" required class="mr-3"> <span class="text-white font-medium">💪 Attiva</span> </label> <label class="flex items-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="activity" value="very_active" required class="mr-3"> <span class="text-white font-medium">🔥 Molto Attiva</span> </label>
+        </div>
+       </div>
+      </div><!-- Sport and Training -->
+      <div class="bg-white bg-opacity-10 rounded-2xl p-6">
+       <h3 class="text-xl font-semibold text-white mb-4">Sport e Allenamento</h3>
+       <div class="mb-4"><label class="block text-white mb-3">Sport Praticati <span class="text-blue-200 text-sm">(puoi selezionarne più di uno)</span></label>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3"><label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="none" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">❌ Nessuno</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="running" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🏃 Corsa</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="cycling" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🚴 Ciclismo</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="swimming" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🏊 Nuoto</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="gym" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🏋️ Palestra</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="soccer" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">⚽ Calcio</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="tennis" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🎾 Tennis</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="padel" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🎾 Padel</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="basketball" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🏀 Basket</span> </label> <label class="flex items-center justify-center p-3 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="checkbox" name="sport" value="yoga" class="mr-2 sport-checkbox"> <span class="text-white font-medium text-sm">🧘 Yoga</span> </label>
+        </div>
+       </div>
+       <div><label for="training-days" class="block text-white mb-3">Giorni di Allenamento a Settimana</label>
+        <div class="flex items-center gap-4"><input type="range" id="training-days" min="0" max="7" value="0" required class="flex-1 h-3 bg-white bg-opacity-20 rounded-full appearance-none cursor-pointer">
+         <div class="w-20 text-center"><span id="training-days-display" class="text-3xl font-bold text-white">0</span> <span class="text-blue-200 text-sm block">giorni</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Water Preferences -->
+      <div class="bg-white bg-opacity-10 rounded-2xl p-6">
+       <h3 class="text-xl font-semibold text-white mb-4">Preferenze Acqua</h3>
+       <div class="mb-4"><label class="block text-white mb-3">Tipo di Acqua</label>
+        <div class="grid grid-cols-2 gap-3"><label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="water-type" value="still" required class="mr-3"> <span class="text-white font-medium">💧 Liscia</span> </label> <label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="water-type" value="sparkling" required class="mr-3"> <span class="text-white font-medium">✨ Frizzante</span> </label>
+        </div>
+       </div>
+       <div class="mb-4"><label class="block text-white mb-3">Temperatura</label>
+        <div class="grid grid-cols-2 gap-3"><label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="temperature" value="room" required class="mr-3"> <span class="text-white font-medium">🌡️ Ambiente</span> </label> <label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="temperature" value="cold" required class="mr-3"> <span class="text-white font-medium">❄️ Fredda</span> </label>
+        </div>
+       </div>
+       <div><label class="block text-white mb-3">Contenuto Minerale</label>
+        <div class="grid grid-cols-3 gap-3"><label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="minerals" value="low" required class="mr-2"> <span class="text-white font-medium text-sm">Basso</span> </label> <label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="minerals" value="medium" required class="mr-2"> <span class="text-white font-medium text-sm">Medio</span> </label> <label class="flex items-center justify-center p-4 bg-white bg-opacity-10 rounded-xl cursor-pointer hover:bg-opacity-20 transition-all border-2 border-transparent has-[:checked]:border-blue-400 has-[:checked]:bg-opacity-25"> <input type="radio" name="minerals" value="high" required class="mr-2"> <span class="text-white font-medium text-sm">Alto</span> </label>
+        </div>
+       </div>
+      </div><!-- Buttons -->
+      <div class="flex gap-4"><button type="button" id="cancel-btn" class="flex-1 bg-white bg-opacity-20 text-white py-4 rounded-2xl font-semibold hover:bg-opacity-30 transition-all duration-300"> Annulla </button> <button type="submit" id="save-btn" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white py-4 rounded-2xl font-semibold hover:from-blue-600 hover:to-blue-700 transition-all duration-300"> Salva Profilo </button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Active Profile View -->
+   <div id="active-profile" class="hidden max-w-4xl mx-auto">
+    <div class="glass-effect rounded-3xl p-8 fade-in"><!-- Profile Header -->
+     <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center">
+       <div id="profile-avatar" class="w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold">
+        M
+       </div>
+       <div class="ml-4">
+        <h3 id="profile-name" class="text-white text-2xl font-semibold">Marco</h3>
+        <p id="profile-stats" class="text-blue-100 text-sm">30 anni • 75 kg • 175 cm</p>
+       </div>
+      </div><button id="back-btn" class="bg-white bg-opacity-20 text-white px-6 py-3 rounded-xl font-medium hover:bg-opacity-30 transition-all duration-300"> ← Cambia Profilo </button>
+     </div><!-- Preferences Display -->
+     <div class="bg-white bg-opacity-10 rounded-2xl p-6 mb-6">
+      <h4 class="text-white text-lg font-semibold mb-4">Preferenze Personalizzate</h4>
+      <div class="grid grid-cols-3 gap-4">
+       <div class="text-center">
+        <div id="pref-water-icon" class="text-3xl mb-2">
+         💧
+        </div>
+        <div id="pref-water-text" class="text-white font-medium">
+         Liscia
+        </div>
+       </div>
+       <div class="text-center">
+        <div id="pref-temp-icon" class="text-3xl mb-2">
+         🌡️
+        </div>
+        <div id="pref-temp-text" class="text-white font-medium">
+         Ambiente
+        </div>
+       </div>
+       <div class="text-center">
+        <div id="pref-mineral-icon" class="text-3xl mb-2">
+         ⚗️
+        </div>
+        <div id="pref-mineral-text" class="text-white font-medium">
+         Medio
+        </div>
+       </div>
+      </div>
+     </div><!-- Daily Goal -->
+     <div class="bg-white bg-opacity-10 rounded-2xl p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+       <h4 class="text-white text-lg font-semibold">Obiettivo Giornaliero</h4>
+       <div class="text-blue-100 text-sm">
+        Calcolato dall'IA
+       </div>
+      </div>
+      <div class="flex items-center justify-center mb-6">
+       <div id="daily-goal" class="text-5xl font-bold text-white">
+        2.4L
+       </div>
+      </div><!-- Progress Bar -->
+      <div class="w-full bg-white bg-opacity-20 rounded-full h-4 mb-3">
+       <div id="progress-bar" class="bg-gradient-to-r from-blue-400 to-green-400 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <div class="flex justify-between text-blue-100 text-sm"><span id="consumed-text">0.0L bevuti oggi</span> <span id="progress-percent">0%</span>
+      </div>
+     </div><!-- Dispense Button --> <button id="dispense-water-btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-6 rounded-2xl font-bold text-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 transform active:scale-95 shadow-2xl select-none"> 🚰 <span id="dispense-button">Tieni Premuto per Erogare</span> </button> <!-- Dispense Progress -->
+     <div id="dispense-progress" class="hidden mt-4 bg-white bg-opacity-10 rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-3"><span class="text-white font-semibold">Erogazione in corso...</span> <span id="ml-counter" class="text-blue-200 font-bold">0ml</span>
+      </div>
+      <div class="w-full bg-white bg-opacity-20 rounded-full h-3">
+       <div id="dispense-bar" class="bg-gradient-to-r from-blue-300 to-cyan-400 h-3 rounded-full transition-all duration-100" style="width: 0%"></div>
+      </div>
+      <p class="text-blue-200 text-sm mt-2 text-center">Rilascia per interrompere</p>
+     </div><!-- Delete Profile Button --> <button id="delete-profile-btn" class="w-full mt-4 bg-red-500 bg-opacity-30 text-white py-3 rounded-xl font-medium hover:bg-opacity-50 transition-all duration-300"> 🗑️ Elimina Profilo </button>
+    </div>
+   </div>
+  </main>
+  <script>
+        let profiles = [];
+        let activeProfile = null;
+
+        // Local Storage Functions
+        function saveProfiles() {
+            localStorage.setItem('aquasmart_profiles', JSON.stringify(profiles));
+        }
+
+        function loadProfiles() {
+            const saved = localStorage.getItem('aquasmart_profiles');
+            if (saved) {
+                profiles = JSON.parse(saved);
+                renderProfiles();
+                updateProfileLimit();
+            }
+        }
+
+        function generateId() {
+            return 'profile_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Get sport emoji
+        function getSportEmoji(sportType) {
+            const sportEmojis = {
+                'none': '❌',
+                'running': '🏃',
+                'cycling': '🚴',
+                'swimming': '🏊',
+                'gym': '🏋️',
+                'soccer': '⚽',
+                'tennis': '🎾',
+                'padel': '🎾',
+                'basketball': '🏀',
+                'yoga': '🧘'
+            };
+            return sportEmojis[sportType] || '❌';
+        }
+        
+        // Get sports display string
+        function getSportsDisplay(sportsList) {
+            if (!sportsList || sportsList.length === 0 || sportsList[0] === 'none') {
+                return '';
+            }
+            return sportsList.map(sport => getSportEmoji(sport)).join(' ');
+        }
+        
+        // Calculate daily water goal using medical formula
+        function calculateDailyGoal(age, weight, height, activityLevel, sportsList, trainingDays) {
+            // Base formula: 30-35ml per kg of body weight
+            let baseAmount = weight * 35;
+            
+            // Adjust for age
+            if (age > 65) baseAmount *= 0.9;
+            if (age < 18) baseAmount *= 1.1;
+            
+            // Adjust for activity level
+            const activityMultipliers = {
+                'sedentary': 1.0,
+                'light': 1.1,
+                'moderate': 1.2,
+                'active': 1.3,
+                'very_active': 1.4
+            };
+            
+            baseAmount *= activityMultipliers[activityLevel] || 1.0;
+            
+            // Adjust for specific sport intensity (ml per training day)
+            const sportIntensity = {
+                'none': 0,
+                'running': 600,      // Alta intensità, molta sudorazione
+                'cycling': 550,      // Alta intensità
+                'swimming': 650,     // Altissima intensità, molta perdita di liquidi
+                'gym': 500,          // Intensità media-alta
+                'soccer': 700,       // Altissima intensità, sport di squadra
+                'tennis': 600,       // Alta intensità, movimenti esplosivi
+                'padel': 580,        // Alta intensità, simile al tennis
+                'basketball': 650,   // Alta intensità continua
+                'yoga': 300          // Bassa intensità ma comunque sudorazione
+            };
+            
+            // Add extra water based on sports and training days
+            // Calculate average intensity if multiple sports selected
+            let totalExtraWater = 0;
+            if (sportsList && sportsList.length > 0 && sportsList[0] !== 'none') {
+                const avgIntensity = sportsList.reduce((sum, sport) => sum + (sportIntensity[sport] || 0), 0) / sportsList.length;
+                totalExtraWater = avgIntensity * trainingDays;
+            }
+            baseAmount += totalExtraWater;
+            
+            // Convert to liters and round to 1 decimal
+            return Math.round((baseAmount / 1000) * 10) / 10;
+        }
+
+        // Render profiles grid
+        function renderProfiles() {
+            const grid = document.getElementById('profiles-grid');
+            
+            if (profiles.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-white text-lg py-8">Nessun profilo creato. Inizia creando il tuo primo profilo!</div>';
+                return;
+            }
+            
+            grid.innerHTML = profiles.map(profile => `
+                <div class="profile-card glass-effect rounded-2xl p-6 cursor-pointer" data-profile-id="${profile.id}">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-3">
+                            ${profile.name.charAt(0).toUpperCase()}
+                        </div>
+                        <h3 class="text-white text-xl font-semibold mb-2">${profile.name}</h3>
+                        <p class="text-blue-100 text-sm mb-3">${profile.age} anni • ${profile.weight} kg</p>
+                        <div class="flex gap-2 mb-3">
+                            <span class="text-lg">${profile.water_type === 'still' ? '💧' : '✨'}</span>
+                            <span class="text-lg">${profile.temperature === 'room' ? '🌡️' : '❄️'}</span>
+                            <span class="text-lg">⚗️</span>
+                        </div>
+                        <div class="text-blue-200 text-sm font-medium mb-1">
+                            Obiettivo: ${profile.daily_goal}L/giorno
+                        </div>
+                        ${profile.sports_list && profile.sports_list.length > 0 && profile.sports_list[0] !== 'none' ? `<div class="text-blue-300 text-xs">${getSportsDisplay(profile.sports_list)} ${profile.training_days}x/settimana</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add click listeners
+            document.querySelectorAll('.profile-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const profileId = this.dataset.profileId;
+                    selectProfile(profileId);
+                });
+            });
+        }
+
+        // Update profile limit message
+        function updateProfileLimit() {
+            const addBtn = document.getElementById('add-profile-btn');
+            const limitMsg = document.getElementById('limit-message');
+            
+            if (profiles.length >= 5) {
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                addBtn.disabled = true;
+                limitMsg.classList.remove('hidden');
+            } else {
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                addBtn.disabled = false;
+                limitMsg.classList.add('hidden');
+            }
+        }
+
+        // Show profile selection
+        function showProfileSelection() {
+            document.getElementById('profile-selection').classList.remove('hidden');
+            document.getElementById('profile-form').classList.add('hidden');
+            document.getElementById('active-profile').classList.add('hidden');
+            activeProfile = null;
+        }
+
+        // Show profile form
+        function showProfileForm() {
+            document.getElementById('profile-selection').classList.add('hidden');
+            document.getElementById('profile-form').classList.remove('hidden');
+            document.getElementById('active-profile').classList.add('hidden');
+        }
+
+        // Select profile
+        function selectProfile(profileId) {
+            activeProfile = profiles.find(p => p.id === profileId);
+            if (activeProfile) {
+                document.getElementById('profile-selection').classList.add('hidden');
+                document.getElementById('profile-form').classList.add('hidden');
+                document.getElementById('active-profile').classList.remove('hidden');
+                updateActiveProfileView();
+            }
+        }
+
+        // Update active profile view
+        function updateActiveProfileView() {
+            if (!activeProfile) return;
+            
+            // Update header
+            document.getElementById('profile-avatar').textContent = activeProfile.name.charAt(0).toUpperCase();
+            document.getElementById('profile-name').textContent = activeProfile.name;
+            document.getElementById('profile-stats').textContent = `${activeProfile.age} anni • ${activeProfile.weight} kg • ${activeProfile.height} cm`;
+            
+            // Update preferences
+            document.getElementById('pref-water-icon').textContent = activeProfile.water_type === 'still' ? '💧' : '✨';
+            document.getElementById('pref-water-text').textContent = activeProfile.water_type === 'still' ? 'Liscia' : 'Frizzante';
+            
+            document.getElementById('pref-temp-icon').textContent = activeProfile.temperature === 'room' ? '🌡️' : '❄️';
+            document.getElementById('pref-temp-text').textContent = activeProfile.temperature === 'room' ? 'Ambiente' : 'Fredda';
+            
+            const mineralLabels = { 'low': 'Basso', 'medium': 'Medio', 'high': 'Alto' };
+            document.getElementById('pref-mineral-text').textContent = mineralLabels[activeProfile.minerals] || 'Medio';
+            
+            // Update goal and progress
+            document.getElementById('daily-goal').textContent = `${activeProfile.daily_goal}L`;
+            const progress = Math.round((activeProfile.consumed_today / activeProfile.daily_goal) * 100);
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('consumed-text').textContent = `${activeProfile.consumed_today.toFixed(1)}L bevuti oggi`;
+            document.getElementById('progress-percent').textContent = `${progress}%`;
+        }
+
+        // Add profile button
+        document.getElementById('add-profile-btn').addEventListener('click', function() {
+            if (profiles.length < 5) {
+                showProfileForm();
+            }
+        });
+
+        // Training days slider
+        const trainingDaysSlider = document.getElementById('training-days');
+        const trainingDaysDisplay = document.getElementById('training-days-display');
+        
+        trainingDaysSlider.addEventListener('input', function() {
+            trainingDaysDisplay.textContent = this.value;
+        });
+        
+        // Sport checkbox logic - "Nessuno" deselects all others
+        const sportCheckboxes = document.querySelectorAll('.sport-checkbox');
+        const noneCheckbox = document.querySelector('input[value="none"]');
+        
+        sportCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                if (this.value === 'none' && this.checked) {
+                    // If "Nessuno" is selected, deselect all others
+                    sportCheckboxes.forEach(cb => {
+                        if (cb.value !== 'none') cb.checked = false;
+                    });
+                } else if (this.value !== 'none' && this.checked) {
+                    // If any sport is selected, deselect "Nessuno"
+                    noneCheckbox.checked = false;
+                }
+            });
+        });
+        
+        // Cancel button
+        document.getElementById('cancel-btn').addEventListener('click', function() {
+            document.getElementById('create-profile-form').reset();
+            trainingDaysDisplay.textContent = '0';
+            showProfileSelection();
+        });
+
+        // Create profile form submission
+        document.getElementById('create-profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Salvataggio...';
+            
+            const name = document.getElementById('name').value;
+            const age = parseInt(document.getElementById('age').value);
+            const weight = parseInt(document.getElementById('weight').value);
+            const height = parseInt(document.getElementById('height').value);
+            const activityLevel = document.querySelector('input[name="activity"]:checked').value;
+            
+            // Get all selected sports
+            const selectedSports = Array.from(document.querySelectorAll('input[name="sport"]:checked'))
+                .map(cb => cb.value);
+            
+            // If no sport selected, default to 'none'
+            const sportsList = selectedSports.length > 0 ? selectedSports : ['none'];
+            
+            const trainingDays = parseInt(document.getElementById('training-days').value);
+            const waterType = document.querySelector('input[name="water-type"]:checked').value;
+            const temperature = document.querySelector('input[name="temperature"]:checked').value;
+            const minerals = document.querySelector('input[name="minerals"]:checked').value;
+            
+            const dailyGoal = calculateDailyGoal(age, weight, height, activityLevel, sportsList, trainingDays);
+            
+            const newProfile = {
+                id: generateId(),
+                name,
+                age,
+                weight,
+                height,
+                activity_level: activityLevel,
+                sports_list: sportsList,
+                training_days: trainingDays,
+                water_type: waterType,
+                temperature,
+                minerals,
+                daily_goal: dailyGoal,
+                consumed_today: 0
+            };
+            
+            profiles.push(newProfile);
+            saveProfiles();
+            renderProfiles();
+            updateProfileLimit();
+            
+            this.reset();
+            trainingDaysDisplay.textContent = '0';
+            showProfileSelection();
+            
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Salva Profilo';
+        });
+
+        // Back button
+        document.getElementById('back-btn').addEventListener('click', function() {
+            showProfileSelection();
+        });
+
+        // Dispense water button with hold-to-dispense
+        let dispensing = false;
+        let dispenseInterval = null;
+        let mlDispensed = 0;
+        const maxMl = 500;
+        const dispenseRate = 50; // ml per second
+        
+        const dispenseBtn = document.getElementById('dispense-water-btn');
+        const dispenseProgress = document.getElementById('dispense-progress');
+        const dispenseBar = document.getElementById('dispense-bar');
+        const mlCounter = document.getElementById('ml-counter');
+        
+        function startDispensing() {
+            if (!activeProfile || dispensing) return;
+            
+            dispensing = true;
+            mlDispensed = 0;
+            dispenseProgress.classList.remove('hidden');
+            dispenseBtn.classList.add('from-blue-700', 'to-blue-800');
+            
+            dispenseInterval = setInterval(() => {
+                mlDispensed += dispenseRate / 10;
+                
+                if (mlDispensed >= maxMl) {
+                    mlDispensed = maxMl;
+                    stopDispensing();
+                    return;
+                }
+                
+                const progress = (mlDispensed / maxMl) * 100;
+                dispenseBar.style.width = `${progress}%`;
+                mlCounter.textContent = `${Math.round(mlDispensed)}ml`;
+            }, 100);
+        }
+        
+        function stopDispensing() {
+            if (!dispensing) return;
+            
+            clearInterval(dispenseInterval);
+            dispensing = false;
+            dispenseBtn.classList.remove('from-blue-700', 'to-blue-800');
+            
+            if (mlDispensed > 0) {
+                dispenseBtn.disabled = true;
+                const litersDispensed = mlDispensed / 1000;
+                
+                // Update profile
+                activeProfile.consumed_today = Math.min(
+                    activeProfile.consumed_today + litersDispensed,
+                    activeProfile.daily_goal * 1.5
+                );
+                
+                // Update in profiles array
+                const profileIndex = profiles.findIndex(p => p.id === activeProfile.id);
+                if (profileIndex !== -1) {
+                    profiles[profileIndex] = activeProfile;
+                    saveProfiles();
+                }
+                
+                updateActiveProfileView();
+                
+                dispenseBar.classList.add('from-green-400', 'to-green-500');
+                setTimeout(() => {
+                    dispenseProgress.classList.add('hidden');
+                    dispenseBar.style.width = '0%';
+                    dispenseBar.classList.remove('from-green-400', 'to-green-500');
+                    mlDispensed = 0;
+                    mlCounter.textContent = '0ml';
+                    dispenseBtn.disabled = false;
+                }, 1500);
+            } else {
+                dispenseProgress.classList.add('hidden');
+                dispenseBar.style.width = '0%';
+            }
+        }
+        
+        // Mouse events
+        dispenseBtn.addEventListener('mousedown', startDispensing);
+        dispenseBtn.addEventListener('mouseup', stopDispensing);
+        dispenseBtn.addEventListener('mouseleave', stopDispensing);
+        
+        // Touch events for mobile
+        dispenseBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startDispensing();
+        });
+        dispenseBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            stopDispensing();
+        });
+        dispenseBtn.addEventListener('touchcancel', stopDispensing);
+
+        // Delete profile button
+        document.getElementById('delete-profile-btn').addEventListener('click', function() {
+            if (!activeProfile) return;
+            
+            // Show inline confirmation
+            const originalText = this.textContent;
+            this.textContent = '⚠️ Clicca ancora per confermare';
+            this.classList.add('bg-red-600');
+            
+            const confirmDelete = () => {
+                this.disabled = true;
+                this.textContent = 'Eliminazione...';
+                
+                // Delete profile from array
+                profiles = profiles.filter(p => p.id !== activeProfile.id);
+                saveProfiles();
+                showProfileSelection();
+                
+                this.removeEventListener('click', confirmDelete);
+            };
+            
+            this.addEventListener('click', confirmDelete, { once: true });
+            
+            setTimeout(() => {
+                if (this.textContent === '⚠️ Clicca ancora per confermare') {
+                    this.textContent = originalText;
+                    this.classList.remove('bg-red-600');
+                }
+            }, 3000);
+        });
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProfiles();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a72084c901eedce',t:'MTc2NDU4NjMxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
+     
